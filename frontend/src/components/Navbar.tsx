@@ -1,0 +1,41 @@
+import { ShoppingBag, ShieldCheck } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useCart } from '../context/CartContext';
+
+export function Navbar() {
+  const { totalItems, setIsOpen } = useCart();
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
+        <Link to="/" className="text-xl font-bold tracking-tight text-neutral-900">
+          TEXTIL<span className="text-neutral-500">STORE</span>
+        </Link>
+
+        <div className="flex items-center gap-4">
+          <Link
+            to="/admin"
+            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-900"
+          >
+            <ShieldCheck className="h-4 w-4" />
+            Admin
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setIsOpen(true)}
+            className="relative inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-neutral-800"
+          >
+            <ShoppingBag className="h-4 w-4" />
+            <span>Carrito</span>
+            {totalItems > 0 && (
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-xs font-bold text-neutral-900">
+                {totalItems}
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
