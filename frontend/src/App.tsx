@@ -3,6 +3,9 @@ import { CartDrawer } from './components/CartDrawer';
 import { Navbar } from './components/Navbar';
 import { CheckoutPage } from './pages/CheckoutPage';
 import { StorePage } from './pages/StorePage';
+import { AdminPage } from './pages/AdminPage';
+import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
 
 export default function App() {
   return (
@@ -16,11 +19,11 @@ export default function App() {
         <Route
           path="/admin"
           element={
-            <div className="mx-auto max-w-4xl px-4 py-12 text-center text-sm text-neutral-500">
-              Panel de administrador (lo conectamos en el Bloque 3).
-            </div>
+            <AdminPage/>
           }
         />
+        <Route path="/login" element={<LoginPage/>}/>
+        <Route path="/register" element={<RegisterPage/>}/>
       </Routes>
     </div>
   );

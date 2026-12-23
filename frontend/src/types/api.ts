@@ -72,6 +72,7 @@ export interface AuthResponse {
     userId: string;
     email:string;
     fullName: string;
+    phone?: string;
     role:Role;
 }
 

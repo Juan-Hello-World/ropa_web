@@ -1,19 +1,22 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, useRef } from 'react';
 import { ArrowLeft, CheckCircle2, CreditCard, Smartphone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { apiFetch } from '../api/client';
 import { useCart } from '../context/CartContext';
 import type { Order, PaymentMethod } from '../types/api';
+import { useAuth } from '../context/AuthContext';
 
 export function CheckoutPage() {
+  const {session} = useAuth();
   const { items, subtotal, deliveryFee, total, clearCart } = useCart();
 
-  const [customerName, setCustomerName] = useState('');
-  const [phone, setPhone] = useState('');
+  const [customerName, setCustomerName] = useState(session?.fullName?? '');
+  const [phone, setPhone] = useState(session?.phone?? '');
   const [shippingAddress, setShippingAddress] = useState('');
   const [district, setDistrict] = useState('');
   const [reference, setReference] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('YAPE');
+  const [yapePayerName, setYapePayerName]= useState('');
   const [yapeApprovalCode, setYapeApprovalCode] = useState('');
   const [cardNumber, setCardNumber] = useState('');
   const [cardHolder, setCardHolder] = useState('');
@@ -21,6 +24,8 @@ export function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
+
+  const idempotencyKeyRef = useRef<string>(crypto.randomUUID());
 
   if (createdOrder) {
     const isPending = createdOrder.status === 'PENDING_PAYMENT';
@@ -86,6 +91,14 @@ export function CheckoutPage() {
     setError(null);
     setSubmitting(true);
 
+      const isWallet = paymentMethod === 'YAPE' || paymentMethod === 'PLIN';
+      const fullReference = [
+        reference.trim(),
+        isWallet && yapePayerName.trim() ? `Titular ${paymentMethod}: ${yapePayerName.trim()}`: '',
+      ].filter(Boolean).join(' | ');
+
+
+
     try {
       const order = await apiFetch<Order>('/orders', {
         method: 'POST',
@@ -94,12 +107,10 @@ export function CheckoutPage() {
           phone: phone.trim(),
           shippingAddress: shippingAddress.trim(),
           district: district.trim(),
-          reference: reference.trim() || undefined,
+          reference: fullReference.trim() || undefined,
           paymentMethod,
-          yapeApprovalCode:
-            paymentMethod === 'YAPE' || paymentMethod === 'PLIN'
-              ? yapeApprovalCode.trim()
-              : undefined,
+
+          yapeApprovalCode: isWallet ? yapeApprovalCode.trim() : undefined,
           cardNumber: paymentMethod === 'CARD' ? cardNumber.replace(/\s+/g, '') : undefined,
           cardHolder: paymentMethod === 'CARD' ? cardHolder.trim() : undefined,
           items: items.map((i) => ({
@@ -107,6 +118,9 @@ export function CheckoutPage() {
             quantity: i.quantity,
           })),
         }),
+        headers:{
+          'Idempotency-Key':idempotencyKeyRef.current,
+        },
       });
       clearCart();
       setCreatedOrder(order);
@@ -228,21 +242,49 @@ export function CheckoutPage() {
               })}
             </div>
 
-            {(paymentMethod === 'YAPE' || paymentMethod === 'PLIN') && (
-              <div className="mt-4 rounded-xl border border-purple-200 bg-purple-50 p-4 text-sm">
-                <p className="font-semibold text-purple-950">
-                  Paga S/ {total.toFixed(2)} al {paymentMethod} 999-999-999
-                </p>
-                <p className="mt-1 text-xs text-purple-800">
-                  Luego ingresa el código de aprobación / N° de operación para validar tu pedido.
-                </p>
-                <input
-                  required
-                  value={yapeApprovalCode}
-                  onChange={(e) => setYapeApprovalCode(e.target.value)}
-                  placeholder="Ej. 458921"
-                  className="mt-3 w-full rounded-xl border border-purple-300 bg-white px-3 py-2 text-sm outline-none focus:border-purple-700"
-                />
+                        {(paymentMethod === 'YAPE' || paymentMethod === 'PLIN') && (
+              <div className="mt-4 space-y-3 rounded-xl border border-purple-200 bg-purple-50 p-4 text-sm">
+                <div>
+                  <p className="font-semibold text-purple-950">
+                    Paga S/ {total.toFixed(2)} al {paymentMethod} 999-999-999
+                  </p>
+                  <p className="mt-1 text-xs text-purple-800">
+                    Ingresa el nombre del titular que realiza el pago y el código de seguridad de 3 dígitos.
+                  </p>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-purple-950">
+                    Titular que realiza el {paymentMethod} *
+                  </label>
+                  <input
+                    required
+                    value={yapePayerName}
+                    onChange={(e) => setYapePayerName(e.target.value)}
+                    placeholder="Ej. María Gómez"
+                    className="w-full rounded-xl border border-purple-300 bg-white px-3 py-2 text-sm outline-none focus:border-purple-700"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-purple-950">
+                    Código de seguridad (3 dígitos) *
+                  </label>
+                  <input
+                    required
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={3}
+                    pattern="\d{3}"
+                    title="Ingresa los 3 dígitos del código de seguridad"
+                    value={yapeApprovalCode}
+                    onChange={(e) =>
+                      setYapeApprovalCode(e.target.value.replace(/\D/g, '').slice(0, 3))
+                    }
+                    placeholder="Ej. 458"
+                    className="w-full rounded-xl border border-purple-300 bg-white px-3 py-2 text-sm tracking-widest outline-none focus:border-purple-700"
+                  />
+                </div>
               </div>
             )}
 
