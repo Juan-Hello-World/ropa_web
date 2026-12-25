@@ -1,6 +1,8 @@
 import { Route, Routes } from 'react-router-dom';
 import { CartDrawer } from './components/CartDrawer';
 import { Navbar } from './components/Navbar';
+import { AdminAccessRoute, GuestOnlyRoute, ProtectedRoute } from './components/RouteGuards';
+import { MyOrdersPage } from './pages/MyOrdersPage';
 import { CheckoutPage } from './pages/CheckoutPage';
 import { StorePage } from './pages/StorePage';
 import { AdminPage } from './pages/AdminPage';
@@ -16,14 +18,19 @@ export default function App() {
       <Routes>
         <Route path="/" element={<StorePage />} />
         <Route path="/checkout" element={<CheckoutPage />} />
-        <Route
-          path="/admin"
-          element={
-            <AdminPage/>
-          }
-        />
-        <Route path="/login" element={<LoginPage/>}/>
-        <Route path="/register" element={<RegisterPage/>}/>
+
+        <Route element={<ProtectedRoute/>}>
+          <Route path ="/my-orders" element={<MyOrdersPage/>}/>
+        </Route>
+
+        <Route element={<AdminAccessRoute />}>
+          <Route path="/admin" element={<AdminPage />} />
+        </Route>
+
+        <Route element={<GuestOnlyRoute />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+        </Route>
       </Routes>
     </div>
   );

@@ -1,7 +1,7 @@
-import { useState, type FormEvent, useRef } from 'react';
-import { ArrowLeft, CheckCircle2, CreditCard, Smartphone } from 'lucide-react';
+import { useState, type FormEvent, useRef, useEffect } from 'react';
+import { ArrowLeft, CheckCircle2, Smartphone } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { apiFetch } from '../api/client';
+import { apiFetch, ApiError } from '../api/client';
 import { useCart } from '../context/CartContext';
 import type { Order, PaymentMethod } from '../types/api';
 import { useAuth } from '../context/AuthContext';
@@ -18,17 +18,37 @@ export function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('YAPE');
   const [yapePayerName, setYapePayerName]= useState('');
   const [yapeApprovalCode, setYapeApprovalCode] = useState('');
-  const [cardNumber, setCardNumber] = useState('');
-  const [cardHolder, setCardHolder] = useState('');
-
+  
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
 
   const idempotencyKeyRef = useRef<string>(crypto.randomUUID());
 
+  useEffect(() => {
+    if (session){
+      setCustomerName((prev) => prev || session.fullName || '');
+      setPhone((prev) => prev || session.phone || '');
+    }
+  }, [session]);
+
+  // Regenera la clave solo cuando cambia algún dato del pedido (no cuando se hace refresh)
+  useEffect(()=> {
+    idempotencyKeyRef.current = crypto.randomUUID();
+  }, [
+    items,
+    customerName,
+    phone, 
+    shippingAddress,
+    district,
+    reference,
+    paymentMethod,
+    yapePayerName,
+    yapeApprovalCode,
+  ]);
+
   if (createdOrder) {
-    const isPending = createdOrder.status === 'PENDING_PAYMENT';
+  
     return (
       <main className="mx-auto max-w-xl px-4 py-12">
         <div className="rounded-2xl border border-neutral-200 bg-white p-6 text-center shadow-xs sm:p-8">
@@ -37,9 +57,9 @@ export function CheckoutPage() {
             ¡Pedido registrado!
           </h1>
           <p className="mt-2 text-sm text-neutral-600">
-            {isPending
-              ? `Tu pedido está pendiente de validación (${createdOrder.paymentMethod}). Confirmaremos el código ${createdOrder.yapeApprovalCode} en breve.`
-              : 'Tu pago con tarjeta fue confirmado y estamos preparando tu envío.'}
+            {createdOrder.paymentMethod === 'YAPE'
+            ? `Tu pedido está pendiente de validación (YAPE). Confirmaremos el código ${createdOrder.yapeApprovalCode} en breve.`
+            : 'Tu pedido está pendiente de validación (PLIN). Verificaremos tu abono en breve.'}
           </p>
 
           <div className="mt-6 rounded-xl bg-neutral-50 p-4 text-left text-sm">
@@ -88,16 +108,22 @@ export function CheckoutPage() {
   }
     async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (submitting) return;
     setError(null);
+    
+
+    if (paymentMethod === 'YAPE' && !/^\d{3}$/.test(yapeApprovalCode.trim())){
+      setError('El código de seguridad de Yape debe tener exactamente 3 dígitos.');
+      return;
+    }
+
     setSubmitting(true);
 
-      const isWallet = paymentMethod === 'YAPE' || paymentMethod === 'PLIN';
-      const fullReference = [
-        reference.trim(),
-        isWallet && yapePayerName.trim() ? `Titular ${paymentMethod}: ${yapePayerName.trim()}`: '',
-      ].filter(Boolean).join(' | ');
-
-
+    const fullReference = [
+      reference.trim(),
+      yapePayerName.trim() ? `Titular ${paymentMethod}: ${yapePayerName.trim()}` : '',
+    ] .filter(Boolean)
+      .join(' | ');
 
     try {
       const order = await apiFetch<Order>('/orders', {
@@ -109,10 +135,8 @@ export function CheckoutPage() {
           district: district.trim(),
           reference: fullReference.trim() || undefined,
           paymentMethod,
-
-          yapeApprovalCode: isWallet ? yapeApprovalCode.trim() : undefined,
-          cardNumber: paymentMethod === 'CARD' ? cardNumber.replace(/\s+/g, '') : undefined,
-          cardHolder: paymentMethod === 'CARD' ? cardHolder.trim() : undefined,
+          yapeApprovalCode:paymentMethod === 'YAPE' ? yapeApprovalCode.trim() : undefined,
+          
           items: items.map((i) => ({
             variantId: i.variantId,
             quantity: i.quantity,
@@ -125,7 +149,10 @@ export function CheckoutPage() {
       clearCart();
       setCreatedOrder(order);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error al procesar el pedido');
+      if (err instanceof ApiError && err.status === 422){
+        idempotencyKeyRef.current = crypto.randomUUID();
+      }
+      setError(err instanceof Error ? err.message : 'Error al procesr el pedido');
     } finally {
       setSubmitting(false);
     }
@@ -215,41 +242,42 @@ export function CheckoutPage() {
           </div>
 
           <hr className="border-neutral-200" />
-                    <div>
+          <div>
             <h2 className="mb-3 text-lg font-bold text-neutral-900">Método de pago</h2>
             <div className="grid grid-cols-3 gap-3">
-              {(['YAPE', 'PLIN', 'CARD'] as PaymentMethod[]).map((method) => {
+              {(['YAPE', 'PLIN'] as PaymentMethod[]).map((method) => {
                 const active = paymentMethod === method;
                 return (
                   <button
                     key={method}
                     type="button"
-                    onClick={() => setPaymentMethod(method)}
+                    onClick={() => {
+                      setPaymentMethod(method);
+                      if (method === 'PLIN') setYapeApprovalCode('');
+                    }}
+
                     className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-sm font-semibold transition ${
                       active
                         ? 'border-neutral-900 bg-neutral-900 text-white'
                         : 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-400'
                     }`}
                   >
-                    {method === 'CARD' ? (
-                      <CreditCard className="h-4 w-4" />
-                    ) : (
-                      <Smartphone className="h-4 w-4" />
-                    )}
-                    {method === 'CARD' ? 'Tarjeta' : method}
+                      <Smartphone className="h-4 w-4" />    
+                    {method}
                   </button>
                 );
               })}
             </div>
 
-                        {(paymentMethod === 'YAPE' || paymentMethod === 'PLIN') && (
               <div className="mt-4 space-y-3 rounded-xl border border-purple-200 bg-purple-50 p-4 text-sm">
                 <div>
                   <p className="font-semibold text-purple-950">
-                    Paga S/ {total.toFixed(2)} al {paymentMethod} 999-999-999
+                    Paga S/ {total.toFixed(2)} al {paymentMethod} 947-130-921
                   </p>
                   <p className="mt-1 text-xs text-purple-800">
-                    Ingresa el nombre del titular que realiza el pago y el código de seguridad de 3 dígitos.
+                    {paymentMethod === 'YAPE'
+                    ? 'Ingresa el nombre del titular que realiza el pago y el código de seguridad de 3 dígitos al yapear.'
+                    : 'Ingresa el nombre del titular que realiza el Plin. Tu pedido quedará pendiente de verificación.'}
                   </p>
                 </div>
 
@@ -266,6 +294,7 @@ export function CheckoutPage() {
                   />
                 </div>
 
+                {paymentMethod === 'YAPE' && (
                 <div>
                   <label className="mb-1 block text-xs font-medium text-purple-950">
                     Código de seguridad (3 dígitos) *
@@ -285,37 +314,8 @@ export function CheckoutPage() {
                     className="w-full rounded-xl border border-purple-300 bg-white px-3 py-2 text-sm tracking-widest outline-none focus:border-purple-700"
                   />
                 </div>
+                )}
               </div>
-            )}
-
-            {paymentMethod === 'CARD' && (
-              <div className="mt-4 grid gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-neutral-700">
-                    Número de tarjeta *
-                  </label>
-                  <input
-                    required
-                    value={cardNumber}
-                    onChange={(e) => setCardNumber(e.target.value)}
-                    placeholder="4557 8800 1234 5678"
-                    className="w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-neutral-900"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-neutral-700">
-                    Titular de la tarjeta *
-                  </label>
-                  <input
-                    required
-                    value={cardHolder}
-                    onChange={(e) => setCardHolder(e.target.value)}
-                    placeholder="CARLOS MENDOZA"
-                    className="w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-neutral-900"
-                  />
-                </div>
-              </div>
-            )}
           </div>
 
           {error && (

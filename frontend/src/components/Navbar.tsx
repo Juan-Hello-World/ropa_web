@@ -1,11 +1,11 @@
-import { LogOut, ShoppingBag, User } from 'lucide-react';
+import { LogOut, Package, Shield, ShoppingBag, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 
 export function Navbar() {
   const { totalItems, setIsOpen } = useCart();
-  const { session, logout } = useAuth();
+  const { session, isAdmin, logout } = useAuth();
 
   return (
     <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 backdrop-blur">
@@ -20,6 +20,23 @@ export function Navbar() {
               <span className="hidden sm:inline font-medium text-neutral-800">
                 Hola, {session.fullName.split(' ')}
               </span>
+              {isAdmin ? (
+                <Link
+                  to="/admin"
+                  className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-2.5 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-100"
+                >
+                  <Shield className="h-3.5 w-3.5" />
+                  Admin
+                </Link>
+              ) : (
+                <Link
+                  to="/my-orders"
+                  className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-2.5 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-100"
+                >
+                  <Package className="h-3.5 w-3.5" />
+                  Mis pedidos
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={logout}

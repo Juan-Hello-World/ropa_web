@@ -5,10 +5,11 @@ import { AdminNewAdminTab } from '../components/admin/AdminNewAdminTab';
 import { AdminNewProductTab } from '../components/admin/AdminNewProductTab';
 import { AdminOrdersTab } from '../components/admin/AdminOrdersTab';
 import { useAuth } from '../context/AuthContext';
+import { AdminInventoryTab } from '../components/admin/AdminInventoryTab';
 
 export function AdminPage() {
   const { isAdmin, session, logout } = useAuth();
-  const [tab, setTab] = useState<'orders' | 'new-product' | 'new-admin'>('orders');
+  const [tab, setTab] = useState<'orders' |'inventory' |'new-product' | 'new-admin'>('orders');
 
   if (!isAdmin) {
     return <AdminLogin />;
@@ -44,6 +45,19 @@ export function AdminPage() {
         >
           Pedidos
         </button>
+
+          <button
+            type="button"
+            onClick={()=> setTab('inventory')}
+            className={`rounded-lg px-4 py-2 text-sm font-semibold ${
+              tab==='inventory'
+              ? 'bg-neutral-900 text-white'
+              : 'text-neutral-600 hover:bg-neutral-100'
+            }`}
+            >
+              Inventario / Stock
+          </button>
+
         <button
           type="button"
           onClick={() => setTab('new-product')}
@@ -69,6 +83,7 @@ export function AdminPage() {
       </div>
 
       {tab === 'orders' && <AdminOrdersTab />}
+      {tab === 'inventory' && <AdminInventoryTab/>}
       {tab === 'new-product' && <AdminNewProductTab />}
       {tab === 'new-admin' && <AdminNewAdminTab />}
     </main>

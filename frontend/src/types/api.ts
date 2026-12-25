@@ -1,5 +1,5 @@
 export type Role = 'ROLE_CUSTOMER' | 'ROLE_ADMIN';
-export type PaymentMethod = 'YAPE' | 'PLIN' | 'CARD';
+export type PaymentMethod = 'YAPE' | 'PLIN';
 export type OrderStatus = 'PENDING_PAYMENT' | 'PAID' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED';
 
 export interface ProductVariant {
@@ -36,8 +36,6 @@ export interface CreateOrderRequest {
     reference?: string;
     paymentMethod: PaymentMethod;
     yapeApprovalCode?: string;
-    cardNumber?: string;
-    cardHolderName?: string;
     items: Array<{
         variantId: string;
         quantity: number;
@@ -85,4 +83,23 @@ export interface CartItem {
     imageUrl: string;
     quantity: number;
     maxStock: number;
+}
+
+export interface PageResponse<T>{
+    content: T[];
+    totalElements: number;
+    totalPages: number;
+    number: number; //página actual :v
+    size: number;
+    first: boolean;
+    last: boolean;
+}
+
+export interface UpdateProductRequest{
+    price?: number;
+    active?: boolean;
+    variants?: Array<{
+        variantId: string;
+        stock: number;
+    }>;
 }

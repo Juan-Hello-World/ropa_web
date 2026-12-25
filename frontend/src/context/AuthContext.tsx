@@ -50,10 +50,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       body: JSON.stringify(payload),
     });
     
-    const sessionData: AuthResponse = {...data, phone: payload.phone};
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionData));
-    setSession(sessionData);
-    return sessionData;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    setSession(data);
+    return data;
   }
 
   function logout() {
