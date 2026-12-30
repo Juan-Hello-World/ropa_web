@@ -128,6 +128,7 @@ export function CheckoutPage() {
     try {
       const order = await apiFetch<Order>('/orders', {
         method: 'POST',
+        token: session?.accessToken,
         body: JSON.stringify({
           customerName: customerName.trim(),
           phone: phone.trim(),
