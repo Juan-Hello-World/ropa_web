@@ -13,6 +13,8 @@ interface AuthContextValue {
     password: string;
     phone?: string;
   }) => Promise<AuthResponse>;
+  loginWithGoogle: (idToken: string)
+    => Promise<AuthResponse> 
 }
 
 const STORAGE_KEY = 'cloth_shop_auth';
@@ -60,10 +62,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null);
   }
 
+  async function loginWithGoogle(idToken:string): Promise<AuthResponse> {
+    const data = await apiFetch<AuthResponse>('/auth/google', {
+      method: 'POST',
+      body: JSON.stringify({idToken}),
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    setSession(data);
+    return data;    
+  }
+
   const isAdmin = session?.role === 'ROLE_ADMIN';
 
   return (
-    <AuthContext.Provider value={{ session, isAdmin, login, logout, register }}>
+    <AuthContext.Provider value={{ session, isAdmin, login, loginWithGoogle ,logout, register,  }}>
       {children}
     </AuthContext.Provider>
   );

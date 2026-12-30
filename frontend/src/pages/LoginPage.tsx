@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { GoogleLogin } from '@react-oauth/google';
 
 export function LoginPage() {
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
@@ -46,6 +47,29 @@ export function LoginPage() {
             placeholder="cliente@correo.com"
             className="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900"
           />
+        </div>
+
+        <div className='relative my-2 flex items-center justify-center'>
+          <span className='bg-white px-2 text-xs text-neutral-400'> o continúa con</span>
+        </div>
+
+        <div className="flex justify-center">
+          <GoogleLogin
+            onSuccess={async (credentialResponse) => {
+              if (!credentialResponse.credential) return;
+              setError(null);
+              setLoading(true);
+              try {
+                await loginWithGoogle(credentialResponse.credential);
+                navigate('/');
+              } catch (err){
+                setError(err instanceof Error ? err.message : 'Error al iniciar sesión con Google');
+              } finally {
+                setLoading(false);
+              }
+            }}
+            onError={() => setError("No se pudo conectar con Google")}
+            /> 
         </div>
 
         <div>
