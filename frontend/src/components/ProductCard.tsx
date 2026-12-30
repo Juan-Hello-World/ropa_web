@@ -37,12 +37,12 @@ export function ProductCard({ product }: { product: Product }) {
   }
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xs transition hover:shadow-md">
-      <div className="aspect-[4/3] w-full overflow-hidden bg-neutral-100">
+    <article className="group flex flex-col">
+      <div className="aspect-[4/5] w-full overflow-hidden rounded-2xl bg-neutral-100">
         <img
           src={product.imageUrl}
           alt={product.title}
-          className="h-full w-full object-cover transition duration-300 hover:scale-105"
+          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
         />
       </div>
 

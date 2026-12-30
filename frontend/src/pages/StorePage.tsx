@@ -30,12 +30,12 @@ export function StorePage() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
-      <section className="mb-8">
-        <h1 className="text-2xl font-bold tracking-tight text-neutral-900 sm:text-3xl">
-          Catálogo de Polos
+      <section className="mb-10 rounded-2xl bg-neutral-900 px-6 py-12 text-white sm:px-12 sm:py-20">
+        <h1 className="max-w-xl text-4xl font-bold tracking-tight sm:text-6xl">
+          Polos de algodón peruano
         </h1>
-        <p className="mt-1 text-sm text-neutral-600">
-          Algodón peruano de primera calidad. Envíos a todo Lima por S/ 10.00.
+        <p className="mt-4 text-base text-neutral-200">
+          Envíos a todo Lima por S/ 10.00
         </p>
       </section>
 

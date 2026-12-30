@@ -10,15 +10,15 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
-        <Link to="/" className="text-xl font-bold tracking-tight text-neutral-900">
-          TEXTIL<span className="text-neutral-500">STORE</span>
+        <Link to="/" className="font-display text-2xl font-bold tracking-tight text-neutral-900">
+          Textil Store
         </Link>
 
         <div className="flex items-center gap-3">
           {session ? (
             <div className="flex items-center gap-2 text-xs text-neutral-600">
               <span className="hidden sm:inline font-medium text-neutral-800">
-                Hola, {session.fullName.split(' ')}
+                Hola, {session.fullName.split(' ')[0]}
               </span>
               {isAdmin ? (
                 <Link
