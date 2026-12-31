@@ -8,6 +8,8 @@ import { StorePage } from './pages/StorePage';
 import { AdminPage } from './pages/AdminPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
+import { ResetPasswordPage } from './pages/ResetPasswordPage';
 
 export default function App() {
   return (
@@ -18,6 +20,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<StorePage />} />
         <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
 
         <Route element={<ProtectedRoute/>}>
           <Route path ="/my-orders" element={<MyOrdersPage/>}/>
@@ -30,6 +33,7 @@ export default function App() {
         <Route element={<GuestOnlyRoute />}>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         </Route>
       </Routes>
     </div>

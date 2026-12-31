@@ -36,10 +36,11 @@ function GoogleAccess() {
   );
 }
 
-export function AuthLayout({ title, subtitle, children }: {
+export function AuthLayout({ title, subtitle, children, google = true }: {
   title: string;
   subtitle: string;
   children: ReactNode;
+  google?: boolean;
 }) {
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
@@ -51,7 +52,7 @@ export function AuthLayout({ title, subtitle, children }: {
         <section className="p-6 sm:p-10">
           <h1 className="text-2xl font-bold text-neutral-900">{title}</h1>
           <p className="mt-1 text-sm text-neutral-500">{subtitle}</p>
-          <GoogleAccess />
+          {google && <GoogleAccess />}
           {children}
         </section>
       </div>

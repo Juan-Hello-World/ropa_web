@@ -47,6 +47,9 @@ export function LoginPage() {
       <p className="text-center text-sm">
         ¿No tienes cuenta? <Link to="/register" className="font-semibold underline">Regístrate</Link>
       </p>
+      <Link to="/forgot-password" className="block text-right text-sm underline">
+  ¿Olvidaste tu contraseña?
+</Link>
     </form>
   </AuthLayout>
 );
