@@ -24,3 +24,9 @@
 h1, h2 { font-family: var(--font-display); }
 button:not(:disabled) { cursor: pointer; }
 :focus-visible { outline: 2px solid #3b5bdb; outline-offset: 2px; }
+.campo {
+  @apply mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2.5 text-sm text-neutral-900 focus:border-neutral-900;
+}
+.boton {
+  @apply w-full rounded-lg bg-neutral-900 py-3 text-sm font-semibold text-white hover:bg-neutral-800 disabled:opacity-50;
+}
