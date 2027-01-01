@@ -15,6 +15,7 @@ export function Navbar() {
         </Link>
 
         <div className="flex items-center gap-3">
+          <Link to="/catalogo" className="text-sm font-semibold text-neutral-700 hover:underline"> Home </Link>
           {session ? (
             <div className="flex items-center gap-2 text-xs text-neutral-600">
               <span className="hidden sm:inline font-medium text-neutral-800">

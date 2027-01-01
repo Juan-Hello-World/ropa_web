@@ -18,7 +18,7 @@ function GoogleAccess() {
             setError(null);
             try {
               await loginWithGoogle(credential);
-              navigate('/');
+              navigate('/catalogo');
             } catch (err) {
               setError(err instanceof Error ? err.message : 'Error al iniciar sesión con Google');
             }

@@ -1,10 +1,11 @@
 import { useState, type FormEvent, useRef, useEffect } from 'react';
 import { ArrowLeft, CheckCircle2, Smartphone } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { apiFetch, ApiError } from '../api/client';
 import { useCart } from '../context/CartContext';
 import type { Order, PaymentMethod } from '../types/api';
 import { useAuth } from '../context/AuthContext';
+
 
 export function CheckoutPage() {
   const {session} = useAuth();
@@ -24,6 +25,7 @@ export function CheckoutPage() {
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
 
   const idempotencyKeyRef = useRef<string>(crypto.randomUUID());
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (session){
@@ -82,7 +84,7 @@ export function CheckoutPage() {
           </div>
 
           <Link
-            to="/"
+            to="/catalogo"
             className="mt-6 inline-block rounded-xl bg-neutral-900 px-6 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800"
           >
             Volver a la tienda
@@ -97,7 +99,7 @@ export function CheckoutPage() {
       <main className="mx-auto max-w-xl px-4 py-12 text-center">
         <p className="text-neutral-600">No tienes prendas en tu carrito.</p>
         <Link
-          to="/"
+          to="/catalogo"
           className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-neutral-900 underline"
         >
           <ArrowLeft className="h-4 w-4" />
@@ -148,6 +150,7 @@ export function CheckoutPage() {
         },
       });
       clearCart();
+      if (session) navigate('/my-orders', {replace: true});
       setCreatedOrder(order);
     } catch (err) {
       if (err instanceof ApiError && err.status === 422){
@@ -162,7 +165,7 @@ export function CheckoutPage() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
       <Link
-        to="/"
+        to="/catalogo"
         className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-neutral-600 hover:text-neutral-900"
       >
         <ArrowLeft className="h-4 w-4" />

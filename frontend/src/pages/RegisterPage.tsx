@@ -25,7 +25,7 @@ export function RegisterPage() {
         phone: phone.trim() || undefined,
         password,
       });
-      navigate('/');
+      navigate('/catalogo');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo completar el registro');
     } finally {

@@ -10,6 +10,7 @@ import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
+import { HomePage } from './pages/HomePage';
 
 export default function App() {
   return (
@@ -29,6 +30,9 @@ export default function App() {
         <Route element={<AdminAccessRoute />}>
           <Route path="/admin" element={<AdminPage />} />
         </Route>
+
+        <Route path="/" element={<HomePage />} />
+<Route path="/catalogo" element={<StorePage />} />
 
         <Route element={<GuestOnlyRoute />}>
           <Route path="/login" element={<LoginPage />} />

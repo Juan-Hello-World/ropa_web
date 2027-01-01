@@ -83,7 +83,7 @@ export function MyOrdersPage() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <Link
-            to="/"
+            to="/catalogo"
             className="mb-2 inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-900"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
@@ -118,7 +118,7 @@ export function MyOrdersPage() {
             Aún no tienes pedidos registrados en tu cuenta.
           </p>
           <Link
-            to="/"
+            to="/catalogo"
             className="mt-4 inline-block rounded-xl bg-neutral-900 px-5 py-2 text-xs font-semibold text-white hover:bg-neutral-800"
           >
             Explorar prendas

@@ -14,7 +14,7 @@ export function AdminAccessRoute(){
 
     //Si se inicio sesión pero no es admin, se devuelve al customer a la tienda
     if (session && !isAdmin){
-        return <Navigate to="/" replace/>;
+        return <Navigate to="/catalogo" replace/>;
     }
     //Si es muestra AdminLogin o si es ROLE_ADMIN
     return <Outlet/>;

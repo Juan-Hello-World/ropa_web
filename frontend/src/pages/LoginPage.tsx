@@ -19,7 +19,7 @@ export function LoginPage() {
     setLoading(true);
     try {
       await login(email.trim(), password);
-      navigate('/');
+      navigate('/catalogo');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Correo o contraseña incorrectos');
     } finally {
